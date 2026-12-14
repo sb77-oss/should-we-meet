@@ -505,6 +505,110 @@
   }
   .multi-counter span { font-family: var(--mono); color: var(--ink); font-weight: 600; }
 
+  /* OBSERVANCE SCALE: a ruler with five marks */
+  .scale-readout {
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #8490A3;
+    min-height: 54px;
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 6px;
+    transition: color 0.15s;
+  }
+  .scale-group.touched .scale-readout { color: var(--ink); }
+
+  .scale-wrap { position: relative; height: 48px; }
+  .scale-track {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--ink);
+  }
+  .scale-track span {
+    position: absolute;
+    top: -6px;
+    width: 2px;
+    height: 14px;
+    margin-left: -1px;
+    background: var(--ink);
+  }
+  .scale-track span:nth-child(1) { left: 0; }
+  .scale-track span:nth-child(2) { left: 25%; height: 8px; top: -3px; }
+  .scale-track span:nth-child(3) { left: 50%; }
+  .scale-track span:nth-child(4) { left: 75%; height: 8px; top: -3px; }
+  .scale-track span:nth-child(5) { left: 100%; }
+
+  .scale-input {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .scale-input:focus { outline: none; }
+  .scale-input::-webkit-slider-runnable-track { height: 48px; background: transparent; }
+  .scale-input::-moz-range-track { height: 48px; background: transparent; }
+  .scale-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 30px;
+    height: 30px;
+    margin-top: 9px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px dashed #8490A3;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .scale-input::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px dashed #8490A3;
+  }
+  .scale-group.touched .scale-input::-webkit-slider-thumb {
+    background: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px var(--ink);
+  }
+  .scale-group.touched .scale-input::-moz-range-thumb {
+    background: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px var(--ink);
+  }
+  .scale-input:active::-webkit-slider-thumb { transform: scale(1.08); }
+  .scale-input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--pink); }
+  .scale-input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--pink); }
+  .scale-input:disabled { cursor: default; }
+
+  .scale-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 2px 0 26px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .scale-ends span { flex: 1; }
+  .scale-ends span:nth-child(2) { flex: 1.6; text-align: center; }
+  .scale-ends span:nth-child(3) { text-align: right; }
+
+  .scale-note-label span { font-weight: 400; color: var(--muted); margin-left: 4px; }
+  #obsNote { margin-bottom: 12px; }
+
+  .log-note { display: block; font-style: italic; color: var(--muted); margin-top: 2px; }
+
   /* PHEW */
   #screenPhew .phew-inner { text-align: center; padding: 40px 0; }
   .phew-emoji {
@@ -1095,10 +1199,22 @@
     <div class="q-dots">
       <span class="dot done"></span><span class="dot done"></span><span class="dot done"></span><span class="dot done"></span><span class="dot done"></span><span class="dot active"></span>
     </div>
-    <div class="q-text">Have you ever lived abroad?</div>
-    <div class="btn-group">
-      <button class="btn-answer yes-btn" onclick="answer(6, 1, 'Yes', this)">Yes <span class="pts">+1</span></button>
-      <button class="btn-answer excuse-btn" onclick="answer(6, 0, 'No', this)">No <span class="pts">0</span></button>
+    <div class="q-text">How observant are you?</div>
+    <div class="scale-group" id="obsGroup">
+      <div class="scale-readout" id="obsReadout" aria-hidden="true">Slide to answer</div>
+      <div class="scale-wrap">
+        <div class="scale-track" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <input type="range" class="scale-input" id="obsSlider" min="1" max="5" step="1" value="3"
+               aria-label="How observant are you?" aria-valuetext="Not answered yet">
+      </div>
+      <div class="scale-ends" aria-hidden="true">
+        <span>Not even<br>the holidays</span>
+        <span>Secular, but<br>I celebrate holidays</span>
+        <span>Kosher<br>and Shabbat</span>
+      </div>
+      <label class="field-label scale-note-label" for="obsNote">Anything to clarify? <span>Optional</span></label>
+      <textarea class="excuse-input" id="obsNote" rows="2" maxlength="300" placeholder="Add whatever you'd like me to know"></textarea>
+      <button class="excuse-submit" id="obsSubmitBtn" onclick="submitObservance()" disabled>Next →</button>
     </div>
   </div>
 
@@ -1361,6 +1477,46 @@
   }
 
   /* ── FINE PRINT ── */
+  /* ── Q6: observance scale ── */
+  const OBS_LABELS = {
+    1: 'Not even the holidays',
+    2: 'A holiday here and there',
+    3: 'Secular, but I celebrate the holidays',
+    4: 'Fairly traditional',
+    5: 'I keep kosher and Shabbat'
+  };
+  const OBS_POINTS = { 1: 0, 2: 0.5, 3: 1, 4: 0 };   // 5 ends the quiz
+  let obsTouched = false;
+
+  function escapeHtml(t) {
+    return t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function touchObservance() {
+    const slider = document.getElementById('obsSlider');
+    const v = +slider.value;
+    obsTouched = true;
+    document.getElementById('obsGroup').classList.add('touched');
+    document.getElementById('obsReadout').textContent = OBS_LABELS[v];
+    slider.setAttribute('aria-valuetext', OBS_LABELS[v]);
+    document.getElementById('obsSubmitBtn').disabled = false;
+  }
+
+  function submitObservance() {
+    if (!obsTouched) return;
+    const v = +document.getElementById('obsSlider').value;
+    const note = document.getElementById('obsNote').value.trim();
+    document.getElementById('obsSlider').disabled = true;
+    document.getElementById('obsSubmitBtn').disabled = true;
+
+    if (v === 5) {
+      disqualify(null, `I appreciate you taking the quiz, ${userName}. I'm secular, so I don't think we're suited, but I hope you find someone who is.`);
+      return;
+    }
+    answer(6, OBS_POINTS[v], OBS_LABELS[v], null);
+    answerLog[answerLog.length - 1].note = note || null;
+  }
+
   function toggleFinePrint() {
     const section = document.getElementById('finePrintSection');
     const btn = document.querySelector('.fine-print-btn');
@@ -1377,7 +1533,7 @@
   }
 
   /* ── DISQUALIFY ── */
-  function disqualify(el) {
+  function disqualify(el, message) {
     if (el) {
       const grp = el.closest('.btn-group');
       if (grp) grp.classList.add('chosen-lock');
@@ -1385,19 +1541,20 @@
     }
     setTimeout(() => {
       document.getElementById('scoreBarWrap').style.display = 'none';
-      document.getElementById('dqText').textContent = `Thanks for your time, ${userName}. Wishing you all the best!`;
+      document.getElementById('dqText').textContent = message || `Thanks for your time, ${userName}. Wishing you all the best!`;
       showScreen('screenDQ');
     }, 480);
   }
 
   /* ── BUILD WA MESSAGE ── */
   function buildWaMessage() {
-    const qLabels = { 1: 'קיצי', 2: 'Dancing', 3: 'Friend group', 4: 'Voting', 5: 'Reading', 6: 'Lived abroad' };
+    const qLabels = { 1: 'קיצי', 2: 'Dancing', 3: 'Friend group', 4: 'Voting', 5: 'Reading', 6: 'Observance' };
     let msg = `*Should We Meet? — ${userName}'s results*\n`;
     msg += `Score: ${formatScore(totalScore())}\n\n`;
     answerLog.forEach(a => {
       const pts = a.pts === null ? '' : a.pts > 0 ? ` (+${a.pts})` : a.pts === 0 ? ' (0)' : ` (${a.pts})`;
       msg += `Q${a.q} ${qLabels[a.q]}: ${a.label}${pts}\n`;
+      if (a.note) msg += `   “${a.note}”\n`;
     });
     if (bonusMusic) msg += `\nBonus music: ${bonusMusic} (+1)`;
     return encodeURIComponent(msg);
@@ -1409,12 +1566,12 @@
 
   /* ── ANSWERS LOG ── */
   function buildAnswerLog() {
-    const qLabels = ['', 'קיצי', 'Gone out to dance?', 'Friend group roles', 'Voting for Bibi et al?', 'Currently reading', 'Lived abroad?'];
+    const qLabels = ['', 'קיצי', 'Gone out to dance?', 'Friend group roles', 'Voting for Bibi et al?', 'Currently reading', 'How observant?'];
     let html = `<div class="log-name">${userName}'s answers</div>`;
     answerLog.forEach((a, i) => {
       const cls = a.pts > 0 ? 'pos' : a.pts < 0 ? 'neg' : 'na';
       const ptsStr = a.pts === null ? '—' : a.pts > 0 ? '+' + a.pts : a.pts === 0 ? '0' : '' + a.pts;
-      html += `<div class="log-row" style="animation-delay:${0.05 * i}s"><span>Q${a.q}: ${qLabels[a.q]} — ${a.label}</span><span class="log-pts ${cls}">${ptsStr}</span></div>`;
+      html += `<div class="log-row" style="animation-delay:${0.05 * i}s"><span>Q${a.q}: ${qLabels[a.q]} — ${a.label}${a.note ? ` <em class="log-note">“${escapeHtml(a.note.length > 80 ? a.note.substring(0, 77) + '…' : a.note)}”</em>` : ''}</span><span class="log-pts ${cls}">${ptsStr}</span></div>`;
     });
     if (bonusMusic) {
       const short = bonusMusic.length > 38 ? bonusMusic.substring(0, 35) + '…' : bonusMusic;
@@ -1478,6 +1635,11 @@
     document.getElementById('bookInput').addEventListener('input', function() {
       document.getElementById('bookSubmitBtn').disabled = !this.value.trim();
     });
+
+    // Observance scale: any interaction counts as an answer, including tapping the middle
+    const obsSlider = document.getElementById('obsSlider');
+    ['input', 'change', 'pointerdown', 'keydown'].forEach(ev =>
+      obsSlider.addEventListener(ev, () => requestAnimationFrame(touchObservance)));
 
     // Music bonus: a song is worth one more point, live
     document.getElementById('musicBonusInput').addEventListener('input', function() {
